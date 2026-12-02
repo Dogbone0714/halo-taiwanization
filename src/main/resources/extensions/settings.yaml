@@ -17,7 +17,7 @@ spec:
             - label: 只轉換文章與頁面內文
               value: CONTENT_ONLY
             - label: 不轉換（只使用排版與在地化功能）
-              value: OFF
+              value: "OFF"
         - $formkit: checkbox
           name: taiwanPhrases
           label: 套用台灣用語
