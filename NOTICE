@@ -1,0 +1,10 @@
+Halo 台灣在地化外掛 (plugin-taiwanization)
+Copyright 2026 dogbone0714
+
+本外掛內附 OpenCC（Open Chinese Convert）詞庫，位於 src/main/resources/dict/：
+STCharacters.txt、STPhrases.txt、TWPhrases.txt、TWVariants.txt、TWVariantsPhrases.txt
+Copyright (c) Carbo Kuo (BYVoid) and contributors
+https://github.com/BYVoid/OpenCC
+以 Apache License 2.0 授權，全文見 src/main/resources/dict/OPENCC-LICENSE。
+
+TWPhrasesExtra.txt 為本專案補充之台灣用語詞庫。
