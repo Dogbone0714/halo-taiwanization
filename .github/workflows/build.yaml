@@ -5,6 +5,8 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  # 可在 GitHub「Actions」→「Build」→「Run workflow」手動執行，產出 jar
+  workflow_dispatch:
 
 permissions:
   contents: write
