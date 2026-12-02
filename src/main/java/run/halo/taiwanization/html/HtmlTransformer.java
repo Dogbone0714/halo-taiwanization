@@ -217,12 +217,11 @@ public final class HtmlTransformer {
                 if (META_TEXT_NAMES.contains(metaKey)) {
                     newValue = mapValue(rawValue, attributeFunction);
                 } else if (options.localizeLocale() && "og:locale".equals(metaKey)) {
-                    newValue = mapValue(rawValue, v -> v.toLowerCase(Locale.ROOT).startsWith("zh")
-                        ? "zh_TW" : v);
+                    newValue = mapValue(rawValue, v -> "zh_TW");
                 }
             } else if (isHtml && options.localizeLocale() && "lang".equals(attr)) {
-                newValue = mapValue(rawValue, v -> v.isBlank()
-                    || v.toLowerCase(Locale.ROOT).startsWith("zh") ? "zh-Hant-TW" : v);
+                // 許多佈景主題固定輸出 lang="en"，此處一律改為台灣正體中文
+                newValue = mapValue(rawValue, v -> "zh-Hant-TW");
             }
             if (newValue == null) {
                 sb.append(m.group());

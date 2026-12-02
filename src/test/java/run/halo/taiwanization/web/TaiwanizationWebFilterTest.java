@@ -1,11 +1,12 @@
 package run.halo.taiwanization.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.buffer.DefaultDataBufferFactory;
 import org.springframework.http.MediaType;
@@ -23,7 +24,7 @@ class TaiwanizationWebFilterTest {
 
     TaiwanizationWebFilterTest() {
         var fetcher = mock(ReactiveSettingFetcher.class);
-        when(fetcher.getValues()).thenReturn(Mono.just(Map.of()));
+        when(fetcher.fetch(anyString(), any())).thenReturn(Mono.empty());
         filter = new TaiwanizationWebFilter(new TaiwanizationService(fetcher));
     }
 
@@ -48,6 +49,18 @@ class TaiwanizationWebFilterTest {
             .verifyComplete();
         assertThat(exchange.getResponse().getHeaders().getContentLength())
             .isEqualTo("<p>軟體影片</p>".getBytes(StandardCharsets.UTF_8).length);
+    }
+
+    @Test
+    void convertsHtmlWithoutCharsetLikeHaloThemes() {
+        // 實際站台（Halo 2.27）回傳的 Content-Type 為不含 charset 的 text/html
+        var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/archives/a"));
+        StepVerifier.create(filter.filter(exchange, respond(MediaType.TEXT_HTML,
+                "<html lang=\"en\"><span><em>11~14 分钟</em>\n閱讀</span></html>")))
+            .verifyComplete();
+        StepVerifier.create(exchange.getResponse().getBodyAsString())
+            .expectNext("<html lang=\"zh-Hant-TW\"><span><em>11~14 分鐘</em>\n閱讀</span></html>")
+            .verifyComplete();
     }
 
     @Test

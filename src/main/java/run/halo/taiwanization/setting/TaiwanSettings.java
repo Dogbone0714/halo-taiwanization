@@ -1,6 +1,6 @@
 package run.halo.taiwanization.setting;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -45,20 +45,24 @@ public record TaiwanSettings(
         SHORT
     }
 
+    /** 設定表單中的群組名稱。 */
+    public static final java.util.List<String> GROUPS =
+        java.util.List.of("basic", "typography", "locale", "dictionary");
+
     public static final TaiwanSettings DEFAULT = new TaiwanSettings(
         Mode.FULL_PAGE, true, false, true, true,
         false, false, FontStyle.NONE, false,
         true, false, RocDateFormat.FULL,
         Collections.emptyMap(), Collections.emptySet());
 
-    public static TaiwanSettings from(Map<String, JsonNode> groups) {
+    public static TaiwanSettings from(Map<String, ? extends Map<?, ?>> groups) {
         if (groups == null || groups.isEmpty()) {
             return DEFAULT;
         }
-        JsonNode basic = groups.get("basic");
-        JsonNode typography = groups.get("typography");
-        JsonNode locale = groups.get("locale");
-        JsonNode dictionary = groups.get("dictionary");
+        Map<?, ?> basic = groups.get("basic");
+        Map<?, ?> typography = groups.get("typography");
+        Map<?, ?> locale = groups.get("locale");
+        Map<?, ?> dictionary = groups.get("dictionary");
         var d = DEFAULT;
         return new TaiwanSettings(
             enumValue(basic, "mode", Mode.class, d.mode()),
@@ -116,33 +120,31 @@ public record TaiwanSettings(
         return Collections.unmodifiableSet(set);
     }
 
-    private static boolean bool(JsonNode group, String field, boolean fallback) {
-        if (group == null || !group.hasNonNull(field)) {
+    private static boolean bool(Map<?, ?> group, String field, boolean fallback) {
+        Object v = group == null ? null : group.get(field);
+        if (v == null) {
             return fallback;
         }
-        JsonNode v = group.get(field);
-        if (v.isBoolean()) {
-            return v.booleanValue();
+        if (v instanceof Boolean b) {
+            return b;
         }
-        if (v.isArray()) {
+        if (v instanceof Collection<?> c) {
             // FormKit 多選 checkbox 會回傳陣列
-            return !v.isEmpty();
+            return !c.isEmpty();
         }
-        String s = v.asText("").strip();
+        String s = v.toString().strip();
         if (s.isEmpty()) {
             return fallback;
         }
         return "true".equalsIgnoreCase(s) || "on".equalsIgnoreCase(s) || "1".equals(s);
     }
 
-    private static String text(JsonNode group, String field) {
-        if (group == null || !group.hasNonNull(field)) {
-            return null;
-        }
-        return group.get(field).asText(null);
+    private static String text(Map<?, ?> group, String field) {
+        Object v = group == null ? null : group.get(field);
+        return v == null ? null : v.toString();
     }
 
-    private static <E extends Enum<E>> E enumValue(JsonNode group, String field, Class<E> type,
+    private static <E extends Enum<E>> E enumValue(Map<?, ?> group, String field, Class<E> type,
         E fallback) {
         String s = text(group, field);
         if (s == null || s.isBlank()) {

@@ -2,14 +2,10 @@ package run.halo.taiwanization.setting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class TaiwanSettingsTest {
-
-    private final ObjectMapper mapper = new ObjectMapper();
 
     @Test
     void defaultsWhenEmpty() {
@@ -18,13 +14,14 @@ class TaiwanSettingsTest {
     }
 
     @Test
-    void parsesGroups() throws Exception {
-        Map<String, JsonNode> groups = Map.of(
-            "basic", mapper.readTree("{\"mode\":\"CONTENT_ONLY\",\"taiwanPhrases\":\"false\"}"),
-            "typography", mapper.readTree("{\"panguSpacing\":true,\"font\":\"serif\"}"),
-            "locale", mapper.readTree("{\"rocDate\":true,\"rocDateFormat\":\"SHORT\"}"),
-            "dictionary", mapper.readTree(
-                "{\"customTerms\":\"# 註解\\n臉書=Facebook\\n地铁 ＝ 捷運\\n壞行\",\"protectedTerms\":\"數據，對象\\n\\n張三\"}"));
+    void parsesGroups() {
+        Map<String, Map<String, Object>> groups = Map.of(
+            "basic", Map.of("mode", "CONTENT_ONLY", "taiwanPhrases", "false"),
+            "typography", Map.of("panguSpacing", true, "font", "serif"),
+            "locale", Map.of("rocDate", true, "rocDateFormat", "SHORT"),
+            "dictionary", Map.of(
+                "customTerms", "# 註解\n臉書=Facebook\n地铁 ＝ 捷運\n壞行",
+                "protectedTerms", "數據，對象\n\n張三"));
         var s = TaiwanSettings.from(groups);
         assertThat(s.mode()).isEqualTo(TaiwanSettings.Mode.CONTENT_ONLY);
         assertThat(s.taiwanPhrases()).isFalse();
@@ -39,8 +36,8 @@ class TaiwanSettingsTest {
     }
 
     @Test
-    void invalidEnumFallsBack() throws Exception {
-        var s = TaiwanSettings.from(Map.of("basic", mapper.readTree("{\"mode\":\"WHATEVER\"}")));
+    void invalidEnumFallsBack() {
+        var s = TaiwanSettings.from(Map.of("basic", Map.of("mode", "WHATEVER")));
         assertThat(s.mode()).isEqualTo(TaiwanSettings.Mode.FULL_PAGE);
     }
 }

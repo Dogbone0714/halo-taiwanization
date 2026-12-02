@@ -12,7 +12,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.http.server.reactive.ServerHttpResponseDecorator;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilterChain;
@@ -50,8 +49,7 @@ public class TaiwanizationWebFilter implements AdditionalWebFilter {
     }
 
     @Override
-    @NonNull
-    public Mono<Void> filter(@NonNull ServerWebExchange exchange, @NonNull WebFilterChain chain) {
+    public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         var request = exchange.getRequest();
         if (request.getMethod() != HttpMethod.GET || isExcluded(request.getPath().value())
             || "off".equalsIgnoreCase(request.getQueryParams().getFirst(BYPASS_PARAM))) {
@@ -90,11 +88,10 @@ public class TaiwanizationWebFilter implements AdditionalWebFilter {
         }
 
         @Override
-        @NonNull
-        public Mono<Void> writeWith(@NonNull Publisher<? extends DataBuffer> body) {
+        public Mono<Void> writeWith(Publisher<? extends DataBuffer> body) {
             HttpHeaders headers = getHeaders();
             MediaType contentType = headers.getContentType();
-            if (!shouldConvert(contentType) || headers.containsKey(HttpHeaders.CONTENT_ENCODING)) {
+            if (!shouldConvert(contentType) || headers.getFirst(HttpHeaders.CONTENT_ENCODING) != null) {
                 return super.writeWith(body);
             }
             Charset charset = contentType.getCharset() != null
@@ -115,9 +112,8 @@ public class TaiwanizationWebFilter implements AdditionalWebFilter {
         }
 
         @Override
-        @NonNull
         public Mono<Void> writeAndFlushWith(
-            @NonNull Publisher<? extends Publisher<? extends DataBuffer>> body) {
+            Publisher<? extends Publisher<? extends DataBuffer>> body) {
             return writeWith(Flux.from(body).concatMap(Flux::from));
         }
 
