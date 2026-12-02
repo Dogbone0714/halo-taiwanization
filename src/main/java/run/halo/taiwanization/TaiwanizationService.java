@@ -2,10 +2,12 @@ package run.halo.taiwanization;
 
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.function.UnaryOperator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import run.halo.app.plugin.ReactiveSettingFetcher;
@@ -51,7 +53,10 @@ public class TaiwanizationService {
         if (c != null && c.expiresAt() > System.currentTimeMillis()) {
             return Mono.just(c.runtime());
         }
-        return settingFetcher.getValues()
+        return Flux.fromIterable(TaiwanSettings.GROUPS)
+            .flatMap(group -> settingFetcher.fetch(group, Map.class)
+                .map(values -> Map.entry(group, (Map<?, ?>) values)))
+            .collectMap(Map.Entry::getKey, Map.Entry::getValue)
             .map(TaiwanSettings::from)
             .onErrorResume(e -> {
                 log.warn("讀取台灣在地化設定失敗，改用預設值：{}", e.getMessage());

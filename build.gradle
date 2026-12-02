@@ -3,7 +3,10 @@ plugins {
 }
 
 group = 'run.halo.taiwanization'
-version = '1.0.0'
+version = '1.0.1'
+
+// 編譯所用的 Halo 版本（最低支援版本）；CI 另以最新版驗證相容性：./gradlew build -PhaloVersion=2.27.0
+ext.haloVersion = project.findProperty('haloVersion') ?: '2.20.11'
 
 repositories {
     mavenCentral()
@@ -16,7 +19,7 @@ java {
 }
 
 dependencies {
-    implementation platform('run.halo.tools.platform:plugin:2.20.11')
+    implementation platform("run.halo.tools.platform:plugin:${haloVersion}")
     compileOnly 'run.halo.app:api'
 
     testImplementation 'run.halo.app:api'

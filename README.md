@@ -28,7 +28,7 @@
 
 ## 安裝
 
-需求：Halo **2.20 以上**。
+需求：Halo **2.20 以上**（已驗證 2.20 與 2.27）。
 
 1. 到 [Releases](https://github.com/dogbone0714/halo-taiwanization/releases) 下載 `plugin-taiwanization-x.y.z.jar`（或自行建置，見下方）
 2. Halo 後台 →「外掛」→「安裝」→ 上傳 jar

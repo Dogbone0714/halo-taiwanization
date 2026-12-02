@@ -35,6 +35,13 @@ class HtmlTransformerTest {
     }
 
     @Test
+    void overridesNonChineseLangAndLocale() {
+        assertThat(transformer.transform(
+            "<html\n  lang=\"en\"\n><meta property=\"og:locale\" content=\"en_US\">"))
+            .isEqualTo("<html\n  lang=\"zh-Hant-TW\"\n><meta property=\"og:locale\" content=\"zh_TW\">");
+    }
+
+    @Test
     void skipsScriptsStylesAndCode() {
         String html = "<script>var s='软件';</script><style>.a:after{content:'软件'}</style>"
             + "<p>软件<code>软件</code></p><pre><code class=\"x\">软件<span>软件</span></code></pre>"
