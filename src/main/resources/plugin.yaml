@@ -1,0 +1,22 @@
+apiVersion: plugin.halo.run/v1alpha1
+kind: Plugin
+metadata:
+  name: taiwanization
+spec:
+  enabled: true
+  requires: ">=2.20.0"
+  version: ${version}
+  author:
+    name: dogbone0714
+    website: https://github.com/dogbone0714
+  logo: logo.svg
+  homepage: https://github.com/dogbone0714/halo-taiwanization
+  repo: https://github.com/dogbone0714/halo-taiwanization
+  issues: https://github.com/dogbone0714/halo-taiwanization/issues
+  displayName: "台灣在地化"
+  description: "全站簡體轉台灣正體並套用台灣用語（軟件→軟體、視頻→影片），支援直角引號、盤古之白、繁體中文字型與民國紀年。"
+  license:
+    - name: "Apache-2.0"
+      url: "https://github.com/dogbone0714/halo-taiwanization/blob/main/LICENSE"
+  settingName: taiwanization-settings
+  configMapName: taiwanization-configmap

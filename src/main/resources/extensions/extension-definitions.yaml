@@ -1,0 +1,29 @@
+apiVersion: plugin.halo.run/v1alpha1
+kind: ExtensionDefinition
+metadata:
+  name: taiwanization-post-content-converter
+spec:
+  className: run.halo.taiwanization.content.PostContentConverter
+  extensionPointName: reactive-post-content-handler
+  displayName: 台灣在地化：文章內文轉換
+  description: 「只轉換文章與頁面內文」模式下，將文章內文轉為台灣正體與台灣用語。
+---
+apiVersion: plugin.halo.run/v1alpha1
+kind: ExtensionDefinition
+metadata:
+  name: taiwanization-singlepage-content-converter
+spec:
+  className: run.halo.taiwanization.content.SinglePageContentConverter
+  extensionPointName: reactive-singlepage-content-handler
+  displayName: 台灣在地化：獨立頁面內文轉換
+  description: 「只轉換文章與頁面內文」模式下，將獨立頁面內文轉為台灣正體與台灣用語。
+---
+apiVersion: plugin.halo.run/v1alpha1
+kind: ExtensionDefinition
+metadata:
+  name: taiwanization-web-filter
+spec:
+  className: run.halo.taiwanization.web.TaiwanizationWebFilter
+  extensionPointName: additional-webfilter
+  displayName: 台灣在地化：整頁轉換
+  description: 「整個網頁」模式下，將前台頁面與 RSS 訂閱轉為台灣正體與台灣用語。

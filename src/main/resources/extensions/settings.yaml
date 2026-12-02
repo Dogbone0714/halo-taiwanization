@@ -1,0 +1,108 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: taiwanization-settings
+spec:
+  forms:
+    - group: basic
+      label: 繁體轉換
+      formSchema:
+        - $formkit: radio
+          name: mode
+          label: 轉換範圍
+          value: FULL_PAGE
+          options:
+            - label: 整個網頁（標題、選單、側邊欄、文章、RSS）
+              value: FULL_PAGE
+            - label: 只轉換文章與頁面內文
+              value: CONTENT_ONLY
+            - label: 不轉換（只使用排版與在地化功能）
+              value: OFF
+        - $formkit: checkbox
+          name: taiwanPhrases
+          label: 套用台灣用語
+          value: true
+          help: 例如：軟件→軟體、視頻→影片、網絡→網路、鼠標→滑鼠、博主→部落客、土豆→馬鈴薯。
+        - $formkit: checkbox
+          name: phrasesOnTraditional
+          label: 原文已是繁體時也套用台灣用語
+          value: false
+          help: 適合轉貼港澳或大陸繁體文章。若您本來就用台灣用語寫作，建議保持關閉，以免誤改用字。
+        - $formkit: checkbox
+          name: skipCode
+          label: 不轉換程式碼區塊
+          value: true
+          help: pre、code、kbd 等元素內的文字保持原樣。另可在任何元素加上 class="no-convert" 或 translate="no" 略過轉換。
+        - $formkit: checkbox
+          name: convertFeeds
+          label: 一併轉換 RSS／Atom 訂閱
+          value: true
+          help: 僅在「整個網頁」模式下生效。
+    - group: typography
+      label: 排版與字型
+      formSchema:
+        - $formkit: checkbox
+          name: taiwanQuotes
+          label: 使用直角引號
+          value: false
+          help: 中文內容的 “ ” 改為「 」、‘ ’ 改為『 』（英文引文不受影響）。需搭配上方轉換功能。
+        - $formkit: checkbox
+          name: panguSpacing
+          label: 盤古之白
+          value: false
+          help: 在中文與英文、數字之間自動加入空白，例如「Halo部落格」→「Halo 部落格」。需搭配上方轉換功能。
+        - $formkit: select
+          name: font
+          label: 繁體中文字型
+          value: NONE
+          options:
+            - label: 使用佈景主題預設
+              value: NONE
+            - label: 黑體（思源黑體／蘋方／微軟正黑體）
+              value: SANS
+            - label: 明體（思源宋體／宋體／新細明體）
+              value: SERIF
+        - $formkit: checkbox
+          name: webFont
+          label: 從 Google Fonts 載入思源字型
+          value: false
+          help: 讓沒有安裝思源字型的裝置也能顯示一致字型；會增加頁面載入量。
+    - group: locale
+      label: 在地化
+      formSchema:
+        - $formkit: checkbox
+          name: localizeLocale
+          label: 標示網站語系為台灣正體中文
+          value: true
+          help: 將 html lang 設為 zh-Hant-TW、og:locale 設為 zh_TW，並加入 content-language，有助搜尋引擎辨識台灣讀者。
+        - $formkit: checkbox
+          name: rocDate
+          label: 日期顯示為民國紀年
+          value: false
+          help: 自動轉換頁面中 time 元素（或加上 data-roc-date 屬性的元素）裡的日期。
+        - $formkit: radio
+          name: rocDateFormat
+          label: 民國紀年格式
+          value: FULL
+          options:
+            - label: 民國115年12月2日
+              value: FULL
+            - label: 115/12/02
+              value: SHORT
+    - group: dictionary
+      label: 自訂詞庫
+      formSchema:
+        - $formkit: textarea
+          name: customTerms
+          label: 自訂替換詞彙
+          rows: 10
+          value: ""
+          placeholder: "每行一組，格式：原詞=替換詞\n例如：\n臉書=Facebook\n質量=品質\n地鐵=捷運"
+          help: 優先權高於內建詞庫。原詞可輸入簡體或繁體。以 # 開頭的行視為註解。
+        - $formkit: textarea
+          name: protectedTerms
+          label: 不轉換的詞
+          rows: 6
+          value: ""
+          placeholder: "每行一個，例如人名、品牌或專有名詞：\n數據分析\n對象"
+          help: 列在這裡的詞會原樣保留，用來修正自動轉換不符合您需求的地方。
