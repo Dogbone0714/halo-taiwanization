@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
 import org.springframework.web.server.WebFilterChain;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import run.halo.app.plugin.ReactiveSettingFetcher;
@@ -76,6 +77,49 @@ class TaiwanizationWebFilterTest {
             respond(MediaType.APPLICATION_JSON, "{\"a\":\"软件\"}"))).verifyComplete();
         StepVerifier.create(json.getResponse().getBodyAsString())
             .expectNext("{\"a\":\"软件\"}").verifyComplete();
+    }
+
+    @Test
+    void excludesMcpEndpointOnly() {
+        assertThat(TaiwanizationWebFilter.isExcluded("/mcp")).isTrue();
+        assertThat(TaiwanizationWebFilter.isExcluded("/mcp/")).isTrue();
+        assertThat(TaiwanizationWebFilter.isExcluded("/mcp-guide")).isFalse();
+    }
+
+    @Test
+    void keepsFlushBoundariesOfEventStreams() {
+        // 永不結束的串流：第一段必須立即送出，不能等到整個回應結束
+        var received = new java.util.ArrayList<String>();
+        var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/events"));
+        exchange.getResponse().setWriteHandler(body -> body
+            .doOnNext(b -> received.add(b.toString(StandardCharsets.UTF_8))).then());
+        var chunk = DefaultDataBufferFactory.sharedInstance
+            .wrap("data: 软件\n\n".getBytes(StandardCharsets.UTF_8));
+        WebFilterChain chain = ex -> {
+            ex.getResponse().getHeaders().setContentType(MediaType.TEXT_EVENT_STREAM);
+            return ex.getResponse().writeAndFlushWith(
+                Flux.concat(Mono.just(Mono.just(chunk)), Flux.never()));
+        };
+        var flushed = new java.util.concurrent.atomic.AtomicBoolean();
+        var delegate = new org.springframework.http.server.reactive.ServerHttpResponseDecorator(
+            exchange.getResponse()) {
+            @Override
+            public Mono<Void> writeAndFlushWith(org.reactivestreams.Publisher<
+                ? extends org.reactivestreams.Publisher<
+                    ? extends org.springframework.core.io.buffer.DataBuffer>> body) {
+                flushed.set(true);
+                return super.writeAndFlushWith(body);
+            }
+        };
+        var subscription = filter.filter(exchange.mutate().response(delegate).build(), chain)
+            .subscribe();
+        try {
+            org.awaitility.Awaitility.await().until(() -> !received.isEmpty());
+            assertThat(flushed).isTrue();
+            assertThat(received).containsExactly("data: 软件\n\n");
+        } finally {
+            subscription.dispose();
+        }
     }
 
     @Test

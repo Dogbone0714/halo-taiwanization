@@ -8,10 +8,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.stereotype.Component;
 import run.halo.taiwanization.content.PostContentConverter;
 import run.halo.taiwanization.content.SinglePageContentConverter;
 import run.halo.taiwanization.head.TaiwanHeadProcessor;
+import run.halo.taiwanization.mcp.McpToolConfiguration;
 import run.halo.taiwanization.web.TaiwanizationWebFilter;
 
 /**
@@ -32,9 +34,10 @@ class PluginComponentsIndexTest {
         }
         var components = List.of(TaiwanizationPlugin.class, TaiwanizationService.class,
             TaiwanizationWebFilter.class, PostContentConverter.class,
-            SinglePageContentConverter.class, TaiwanHeadProcessor.class);
+            SinglePageContentConverter.class, TaiwanHeadProcessor.class,
+            McpToolConfiguration.class);
         for (Class<?> c : components) {
-            assertThat(c.isAnnotationPresent(Component.class)).isTrue();
+            assertThat(AnnotatedElementUtils.hasAnnotation(c, Component.class)).isTrue();
         }
         assertThat(lines).containsExactlyInAnyOrderElementsOf(
             components.stream().map(Class::getName).toList());

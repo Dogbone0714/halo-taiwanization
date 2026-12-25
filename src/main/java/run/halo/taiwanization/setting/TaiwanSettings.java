@@ -55,6 +55,12 @@ public record TaiwanSettings(
         true, false, RocDateFormat.FULL,
         Collections.emptyMap(), Collections.emptySet());
 
+    public TaiwanSettings withPhrasesOnTraditional(boolean value) {
+        return new TaiwanSettings(mode, taiwanPhrases, value, skipCode, convertFeeds, taiwanQuotes,
+            panguSpacing, font, webFont, localizeLocale, rocDate, rocDateFormat, customTerms,
+            protectedTerms);
+    }
+
     public static TaiwanSettings from(Map<String, ? extends Map<?, ?>> groups) {
         if (groups == null || groups.isEmpty()) {
             return DEFAULT;

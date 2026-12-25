@@ -70,7 +70,8 @@ public class TaiwanizationWebFilter implements AdditionalWebFilter {
                 return true;
             }
         }
-        return false;
+        // MCP Server 外掛的端點；不用前綴比對，以免漏轉 /mcp-guide 這類頁面
+        return path.equals("/mcp") || path.startsWith("/mcp/");
     }
 
     @Override
@@ -114,6 +115,10 @@ public class TaiwanizationWebFilter implements AdditionalWebFilter {
         @Override
         public Mono<Void> writeAndFlushWith(
             Publisher<? extends Publisher<? extends DataBuffer>> body) {
+            // 串流回應（例如 SSE）必須保留逐段送出，只有要轉換的頁面才合併
+            if (!shouldConvert(getHeaders().getContentType())) {
+                return super.writeAndFlushWith(body);
+            }
             return writeWith(Flux.from(body).concatMap(Flux::from));
         }
 

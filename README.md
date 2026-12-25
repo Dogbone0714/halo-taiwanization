@@ -28,7 +28,7 @@
 
 ## 安裝
 
-需求：Halo **2.20 以上**（已驗證 2.20 與 2.27）。
+需求：Halo **2.20 以上**（已驗證 2.20、2.27 與 2.28.1）。
 
 1. 到 [Releases](https://github.com/dogbone0714/halo-taiwanization/releases) 下載 `plugin-taiwanization-x.y.z.jar`（或自行建置，見下方）
 2. Halo 後台 →「外掛」→「安裝」→ 上傳 jar
@@ -57,6 +57,23 @@
 - 在「自訂替換詞彙」加入 `博客=部落格`（自訂詞彙一律生效），或
 - 開啟「原文已是繁體時也套用台灣用語」（會套用到全站，請先確認效果）
 
+## MCP 工具（讓 Claude 等 AI 呼叫）
+
+搭配 Halo 官方 [MCP Server](https://github.com/halo-dev/plugin-mcp-server) 外掛 1.3.0 以上（Halo 2.28 已內建），本外掛會自動提供以下工具。未安裝或停用 MCP Server 時，其他功能不受影響。
+
+| 對外工具名稱 | 用途 | 類型 |
+| --- | --- | --- |
+| `taiwanization__convert_text` | 依外掛設定將文字或 HTML 轉為台灣正體與台灣用語（不會儲存） | 唯讀 |
+| `taiwanization__get_settings` | 查詢目前設定、自訂詞彙與保護詞 | 唯讀 |
+
+`convert_text` 可用 `phrasesOnTraditional: true` 單次套用台灣用語到繁體原文（例如「博客」→「部落格」），不影響全站設定。
+
+設定方式：Halo 後台 → **工具 → MCP 服務** → 編輯存取金鑰，勾選上面的工具並儲存。新工具**不會**自動加入既有金鑰（允許全部工具的金鑰除外）。
+
+同一把金鑰勾選的工具都在同一個 MCP 端點上，AI 可以把多個外掛的工具串起來用，例如：
+
+> 「把這篇文章的原文改成台灣用語。」→ 內建的 `halo_get_post` → `convert_text` → `halo_update_post`
+
 ## 自行建置
 
 需求：JDK 21。
@@ -76,6 +93,7 @@ src/main/java/run/halo/taiwanization/
 ├── web/         整頁轉換（AdditionalWebFilter）
 ├── content/     文章／頁面內文轉換（ReactivePostContentHandler 等）
 ├── head/        <head> 注入：語系、字型、民國紀年
+├── mcp/         MCP 工具
 └── setting/     設定讀取
 src/main/resources/
 ├── dict/        OpenCC 詞庫與台灣用語補充詞庫（TWPhrasesExtra.txt）
